@@ -14,6 +14,11 @@ from diagnoser import diagnose
 DATA_FILE = Path("data/cases.csv")
 REVIEW_FILE = Path("logs/review_log.csv")
 
+TOPOLOGY_GALLERY_URL = (
+    "https://lalitha-soc.blogspot.com/"
+    "2026/08/netsage-ai-topology-gallery.html"
+)
+
 
 st.set_page_config(
     page_title="NetSage AI",
@@ -27,9 +32,7 @@ st.set_page_config(
 # ============================================================
 
 def initialize_review_file():
-    """
-    Create review_log.csv if it does not exist.
-    """
+    """Create review_log.csv if it does not exist."""
 
     REVIEW_FILE.parent.mkdir(
         parents=True,
@@ -57,9 +60,7 @@ def initialize_review_file():
 
 
 def load_cases():
-    """
-    Load the troubleshooting dataset.
-    """
+    """Load troubleshooting cases."""
 
     if not DATA_FILE.exists():
 
@@ -73,9 +74,7 @@ def load_cases():
 
 
 def load_reviews():
-    """
-    Load human-review records.
-    """
+    """Load human review records."""
 
     initialize_review_file()
 
@@ -93,9 +92,7 @@ def save_review(
     ai_root_cause,
     human_corrected_diagnosis
 ):
-    """
-    Save a human review decision.
-    """
+    """Save human review decision."""
 
     initialize_review_file()
 
@@ -230,7 +227,7 @@ with tab_diagnose:
         )
 
     # --------------------------------------------------------
-    # Evidence
+    # Show-command Evidence
     # --------------------------------------------------------
 
     st.subheader("Show-Command Evidence")
@@ -241,7 +238,7 @@ with tab_diagnose:
     )
 
     # --------------------------------------------------------
-    # Run diagnosis
+    # Run Diagnosis
     # --------------------------------------------------------
 
     if st.button(
@@ -278,7 +275,7 @@ with tab_diagnose:
                 )
 
     # --------------------------------------------------------
-    # Display diagnosis
+    # Display Diagnosis
     # --------------------------------------------------------
 
     if (
@@ -299,6 +296,10 @@ with tab_diagnose:
         st.divider()
 
         st.header("AI Diagnosis")
+
+        # ----------------------------------------------------
+        # Root Cause / Confidence
+        # ----------------------------------------------------
 
         col1, col2 = st.columns(2)
 
@@ -324,6 +325,10 @@ with tab_diagnose:
                 )
             )
 
+        # ----------------------------------------------------
+        # Evidence
+        # ----------------------------------------------------
+
         st.subheader("Evidence")
 
         evidence = diagnosis.get(
@@ -331,11 +336,23 @@ with tab_diagnose:
             []
         )
 
-        for item in evidence:
+        if evidence:
+
+            for item in evidence:
+
+                st.write(
+                    f"• {item}"
+                )
+
+        else:
 
             st.write(
-                f"• {item}"
+                "No evidence provided."
             )
+
+        # ----------------------------------------------------
+        # OSI Layer
+        # ----------------------------------------------------
 
         st.subheader("OSI Layer")
 
@@ -346,7 +363,13 @@ with tab_diagnose:
             )
         )
 
-        st.subheader("Next Diagnostic Command")
+        # ----------------------------------------------------
+        # Next Diagnostic Command
+        # ----------------------------------------------------
+
+        st.subheader(
+            "Next Diagnostic Command"
+        )
 
         st.code(
             diagnosis.get(
@@ -355,20 +378,34 @@ with tab_diagnose:
             )
         )
 
-        st.subheader("Recommended Fix Steps")
+        # ----------------------------------------------------
+        # Recommended Fix
+        # ----------------------------------------------------
+
+        st.subheader(
+            "Recommended Fix Steps"
+        )
 
         fix_steps = diagnosis.get(
             "fix_steps",
             []
         )
 
-        for index, step in enumerate(
-            fix_steps,
-            start=1
-        ):
+        if fix_steps:
+
+            for index, step in enumerate(
+                fix_steps,
+                start=1
+            ):
+
+                st.write(
+                    f"{index}. {step}"
+                )
+
+        else:
 
             st.write(
-                f"{index}. {step}"
+                "No fix steps provided."
             )
 
         # ----------------------------------------------------
@@ -383,8 +420,7 @@ with tab_diagnose:
 
         st.warning(
             "Do not apply a network configuration "
-            "change until the diagnosis has been "
-            "reviewed."
+            "change until the diagnosis has been reviewed."
         )
 
         decision = st.radio(
@@ -418,10 +454,13 @@ with tab_diagnose:
             "Save Human Review"
         ):
 
-            if decision in [
-                "Edited",
-                "Rejected"
-            ] and not corrected.strip():
+            if (
+                decision in [
+                    "Edited",
+                    "Rejected"
+                ]
+                and not corrected.strip()
+            ):
 
                 st.error(
                     "Please provide the human-corrected "
@@ -511,7 +550,7 @@ with tab_dashboard:
     )
 
     # --------------------------------------------------------
-    # AI agreement
+    # AI Agreement
     # --------------------------------------------------------
 
     if total_reviews > 0:
@@ -530,7 +569,7 @@ with tab_dashboard:
     )
 
     # --------------------------------------------------------
-    # Issue distribution
+    # Issue Distribution
     # --------------------------------------------------------
 
     st.subheader(
@@ -546,7 +585,7 @@ with tab_dashboard:
     )
 
     # --------------------------------------------------------
-    # Severity distribution
+    # Severity Distribution
     # --------------------------------------------------------
 
     st.subheader(
@@ -561,9 +600,31 @@ with tab_dashboard:
         severity_counts
     )
 
+    # ========================================================
+    # TOPOLOGY GALLERY
+    # ========================================================
+
+    st.divider()
+
+    st.subheader(
+        "Network Topology Gallery"
+    )
+
+    st.write(
+        "View the Cisco Packet Tracer topology "
+        "diagrams for all 30 troubleshooting cases."
+    )
+
+    st.link_button(
+        "View All 30 Topologies",
+        TOPOLOGY_GALLERY_URL
+    )
+
     # --------------------------------------------------------
-    # Review records
+    # Human Review Records
     # --------------------------------------------------------
+
+    st.divider()
 
     st.subheader(
         "Human Review Records"
@@ -573,7 +634,7 @@ with tab_dashboard:
 
         st.dataframe(
             reviews,
-            use_container_width=True
+            width="stretch"
         )
 
     else:
@@ -615,7 +676,7 @@ with tab_responsible:
 
         st.dataframe(
             corrected_reviews,
-            use_container_width=True
+            width="stretch"
         )
 
     else:
