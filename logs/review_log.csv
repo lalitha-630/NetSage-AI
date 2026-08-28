@@ -1,0 +1,5 @@
+case_id,decision,reviewer_note,ai_root_cause,human_corrected_diagnosisC001,Accepted,,Port Fa0/1 is assigned to VLAN 20 instead of VLAN 10,
+C013,Accepted,Clear the DNS cache on the client,"DNS record not yet propagated or cached by the resolver, causing the hostname to resolve to the old IP address",AI diagnosis is verified it is correct
+C007,Rejected,DHCP DORA process check,"DHCP server is unreachable or not responding, causing the client to fall back to an APIPA address","DHCP provided ip address is expired , endpoint is unable to intiate DHCP request"
+C001,Accepted,,"Port Fa0/1 is configured for VLAN 20 instead of the required VLAN 10, preventing intra‑VLAN communication",
+C013,Rejected,,DNS record for server01 was updated but DNS cache on the client or intermediate resolver still holds the old IP address (192.168.10.99),DNS record is misconfigured
